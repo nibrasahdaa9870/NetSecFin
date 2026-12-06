@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetSecureFin Pro v2.5 - Network Security & Data-in-Transit Lab</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        cyber: {
+                            50: '#f0fdf4',
+                            500: '#22c55e',
+                            900: '#14532d',
+                            950: '#052e16',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Alpine.js -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono { font-family: 'JetBrains Mono', monospace; }
+        [x-cloak] { display: none !important; }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 h-full flex flex-col" x-data="netSecurityLab()">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="bg-emerald-600 p-2 rounded-xl text-white shadow-lg shadow-emerald-500/20">
+                    <i class="fa-solid fa-shield-halved text-xl"></i>
+                </div>
+                <div>
+                    <div class="flex items-center space-x-2">
+                        <span class="font-bold text-base tracking-tight text-white">NetSecureFin Pro</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-mono">v2.5 Lab</span>
+                    </div>
+                    <div class="text-[11px] text-slate-400">Development Team: <span class="text-slate-300 font-medium">Nibras, Galuh, Wanda</span></div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="hidden md:flex space-x-1">
+                <button @click="currentTab = 'sniffer'" :class="currentTab === 'sniffer' ? 'bg-emerald-600 text-white shadow-md' : 'text-slate-400 hover:text-white hover:bg-slate-800/60'" class="px-3 py-2 rounded-lg text-sm font-medium transition flex items-center">
+                    <i class="fa-solid fa-wifi mr-2"></i>Wireshark & ID
+                </button>
+                <button @click="currentTab = 'payload'" :class="currentTab === 'payload' ? 'bg-emerald-600 text-white shadow-md' : 'text-slate-400 hover:text-white hover:bg-slate-800/60'" class="px-3 py-2 rounded-lg text-sm font-medium transition flex items-center">
+                    <i class="fa-solid fa-lock mr-2"></i>HTTP vs HTTPS
+                </button>
+                <button @click="currentTab = 'firewall'" :class="currentTab === 'firewall' ? 'bg-emerald-600 text-white shadow-md' : 'text-slate-400 hover:text-white hover:bg-slate-800/60'" class="px-3 py-2 rounded-lg text-sm font-medium transition flex items-center">
+                    <i class="fa-solid fa-fire-burner mr-2"></i>Firewall & Guard
+                </button>
+                <button @click="currentTab = 'topology'" :class="currentTab === 'topology' ? 'bg-emerald-600 text-white shadow-md' : 'text-slate-400 hover:text-white hover:bg-slate-800/60'" class="px-3 py-2 rounded-lg text-sm font-medium transition flex items-center">
+                    <i class="fa-solid fa-network-wired mr-2"></i>Architecture Topology
+                </button>
+            </nav>
+
+            <!-- Status Indicator -->
+            <div class="flex items-center space-x-3">
+                <div class="hidden sm:block text-right">
+                    <div class="text-xs font-mono text-emerald-400">wlan0 [Operational]</div>
+                    <div class="text-[10px] text-slate-400">Live Secure Testbed</div>
+                </div>
+                <div class="w-3 h-3 bg-emerald-500 rounded-full animate-pulse shadow-lg shadow-emerald-500/50"></div>
+            </div>
+        </div>
+        <!-- Mobile Navigation Bar -->
+        <div class="flex md:hidden bg-slate-900 border-t border-slate-800 px-2 py-1 justify-around">
+            <button @click="currentTab = 'sniffer'" :class="currentTab === 'sniffer' ? 'text-emerald-400' : 'text-slate-400'" class="p-2 text-xs flex flex-col items-center">
+                <i class="fa-solid fa-wifi text-base mb-0.5"></i>Sniffer
+            </button>
+            <button @click="currentTab = 'payload'" :class="currentTab === 'payload' ? 'text-emerald-400' : 'text-slate-400'" class="p-2 text-xs flex flex-col items-center">
+                <i class="fa-solid fa-lock text-base mb-0.5"></i>HTTP/HTTPS
+            </button>
+            <button @click="currentTab = 'firewall'" :class="currentTab === 'firewall' ? 'text-emerald-400' : 'text-slate-400'" class="p-2 text-xs flex flex-col items-center">
+                <i class="fa-solid fa-fire-burner text-base mb-0.5"></i>Firewall
+            </button>
+            <button @click="currentTab = 'topology'" :class="currentTab === 'topology' ? 'text-emerald-400' : 'text-slate-400'" class="p-2 text-xs flex flex-col items-center">
+                <i class="fa-solid fa-network-wired text-base mb-0.5"></i>Topology
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full space-y-6">
+
+        <!-- NOTIFICATION TOAST -->
+        <div x-show="notification.show" x-transition class="fixed bottom-5 right-5 z-50 max-w-md bg-slate-900 border border-slate-700 shadow-2xl rounded-xl p-4 flex items-start space-x-3">
+            <div :class="notification.type === 'success' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' : 'bg-rose-500/20 text-rose-400 border-rose-500/30'" class="p-2 rounded-lg border">
+                <i :class="notification.type === 'success' ? 'fa-solid fa-check' : 'fa-solid fa-triangle-exclamation'"></i>
+            </div>
+            <div class="flex-1">
+                <h4 class="text-sm font-bold text-slate-100" x-text="notification.title"></h4>
+                <p class="text-xs text-slate-300 mt-0.5" x-text="notification.message"></p>
+            </div>
+            <button @click="notification.show = false" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+
+        <!-- TAB 1: LIVE PACKET SNIFFER & ID CATALOG -->
+        <div x-show="currentTab === 'sniffer'" x-transition class="space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-white flex items-center">
+                            <i class="fa-solid fa-tower-broadcast mr-2 text-emerald-400"></i> Wireshark Packet Sniffer & ID Catalog (wlan0)
+                        </h2>
+                        <p class="text-slate-400 text-sm mt-1">Real-time wireless device scanning, MAC address cataloging, RSSI signal measurement, and vendor identification for data-in-transit analysis.</p>
+                    </div>
+                    <div class="flex items-center space-x-3">
+                        <button @click="toggleSniffing()" :class="isSniffing ? 'bg-rose-600 hover:bg-rose-500 shadow-rose-600/30' : 'bg-emerald-600 hover:bg-emerald-500 shadow-emerald-600/30'" class="px-4 py-2 rounded-xl text-white font-medium text-xs shadow-lg transition flex items-center">
+                            <i :class="isSniffing ? 'fa-solid fa-stop mr-2' : 'fa-solid fa-play mr-2'"></i>
+                            <span x-text="isSniffing ? 'Stop Sniffing' : 'Start Capture (wlan0)'"></span>
+                        </button>
+                        <button @click="addNewPacket()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-2 rounded-xl text-xs transition shadow-md flex items-center">
+                            <i class="fa-solid fa-plus mr-1.5"></i> Capture Packet
+                        </button>
+                        <button @click="clearSnifferLogs()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 px-3 py-2 rounded-xl text-xs transition border border-slate-700">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sniffer Table -->
+                <div class="overflow-x-auto border border-slate-800 rounded-xl">
+                    <table class="w-full text-left text-xs font-mono">
+                        <thead class="bg-slate-950 text-slate-400 uppercase border-b border-slate-800">
+                            <tr>
+                                <th class="p-3">Timestamp</th>
+                                <th class="p-3">MAC Address</th>
+                                <th class="p-3">IP Address</th>
+                                <th class="p-3">Device Vendor</th>
+                                <th class="p-3">RSSI (dBm)</th>
+                                <th class="p-3">Protocol / Info</th>
+                                <th class="p-3">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/60 bg-slate-900/50">
+                            <template x-for="item in snifferLogs" :key="item.id">
+                                <tr class="hover:bg-slate-800/40 transition">
+                                    <td class="p-3 text-slate-400" x-text="item.time"></td>
+                                    <td class="p-3 text-emerald-400" x-text="item.mac"></td>
+                                    <td class="p-3 text-cyan-400" x-text="item.ip"></td>
+                                    <td class="p-3 text-slate-200" x-text="item.vendor"></td>
+                                    <td class="p-3" :class="item.rssi > -65 ? 'text-emerald-400 font-bold' : 'text-amber-400'" x-text="item.rssi + ' dBm'"></td>
+                                    <td class="p-3 text-slate-300" x-text="item.protocol"></td>
+                                    <td class="p-3">
+                                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase" :class="item.status === 'Secure' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'" x-text="item.status"></span>
+                                    </td>
+                                </tr>
+                            </template>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: HTTP vs HTTPS PAYLOAD INSPECTOR -->
+        <div x-show="currentTab === 'payload'" x-transition class="space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-white flex items-center">
+                            <i class="fa-solid fa-shield-cat mr-2 text-emerald-400"></i> HTTP vs HTTPS (TLS 1.3) Payload Inspector
+                        </h2>
+                        <p class="text-slate-400 text-sm mt-1">Transmit synthetic sensitive data (Tokens, Credentials, BNPL Transactions) and compare plaintext bytes against encrypted ciphertext.</p>
+                    </div>
+                    <!-- Protocol Switch -->
+                    <div class="flex items-center space-x-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800">
+                        <button @click="protocolMode = 'http'" :class="protocolMode === 'http' ? 'bg-rose-600 text-white font-bold shadow' : 'text-slate-400 hover:text-white'" class="px-4 py-2 rounded-lg text-xs transition">
+                            <i class="fa-solid fa-unlock mr-1"></i> HTTP (Plaintext)
+                        </button>
+                        <button @click="protocolMode = 'https'" :class="protocolMode === 'https' ? 'bg-emerald-600 text-white font-bold shadow' : 'text-slate-400 hover:text-white'" class="px-4 py-2 rounded-lg text-xs transition">
+                            <i class="fa-solid fa-lock mr-1"></i> HTTPS (TLS 1.3)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Input Form -->
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-5 flex flex-col justify-between">
+                        <div class="space-y-4">
+                            <h3 class="font-bold text-white text-sm flex items-center">
+                                <i class="fa-solid fa-terminal mr-2 text-emerald-400"></i> Credential & Transaction Transmission Form
+                            </h3>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Username / User ID</label>
+                                <input type="text" x-model="payloadData.username" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-white text-xs font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">Password / API Secret Token</label>
+                                <input type="password" x-model="payloadData.password" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-white text-xs font-mono">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-slate-400 mb-1">FinTech Session Payload (JSON)</label>
+                                <textarea x-model="payloadData.jsonBody" rows="3" class="w-full bg-slate-900 border border-slate-800 rounded-lg p-2.5 text-white text-xs font-mono"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="mt-6">
+                            <button @click="transmitPayload()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-2.5 rounded-xl transition text-xs flex items-center justify-center shadow-lg shadow-emerald-600/30">
+                                <i class="fa-solid fa-paper-plane mr-2"></i> Transmit Data & Capture Packet
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sniffer Inspector View -->
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-5 flex flex-col">
+                        <div class="flex items-center justify-between mb-3 border-b border-slate-800 pb-2">
+                            <span class="text-xs font-bold text-slate-300 uppercase tracking-wider flex items-center">
+                                <i class="fa-solid fa-eye mr-2 text-cyan-400"></i> Packet Intercept Analysis
+                            </span>
+                            <span class="text-[10px] px-2 py-0.5 rounded font-bold uppercase" :class="protocolMode === 'https' ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'" x-text="protocolMode.toUpperCase()"></span>
+                        </div>
+
+                        <div class="flex-1 bg-slate-900 rounded-lg p-3 font-mono text-xs overflow-y-auto max-h-72 border border-slate-800">
+                            <template x-if="!transmittedResult">
+                                <div class="text-slate-500 text-center py-16">
+                                    <i class="fa-solid fa-shield-dog text-2xl mb-2 opacity-50"></i>
+                                    <p>No packets transmitted yet. Please fill out the form and click Transmit.</p>
+                                </div>
+                            </template>
+                            <template x-if="transmittedResult">
+                                <div class="space-y-2 text-slate-200">
+                                    <div class="text-slate-400 text-[11px]" x-text="transmittedResult.header"></div>
+                                    <div class="p-2.5 rounded bg-slate-950 border border-slate-800 text-[11px] whitespace-pre-wrap" x-text="transmittedResult.body"></div>
+                                    <div class="text-[11px] font-bold" :class="protocolMode === 'https' ? 'text-emerald-400' : 'text-rose-400'" x-text="transmittedResult.note"></div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: FIREWALL & GUARD LAYER -->
+        <div x-show="currentTab === 'firewall'" x-transition class="space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-xl font-bold text-white flex items-center">
+                            <i class="fa-solid fa-fire-burner mr-2 text-emerald-400"></i> Watcher & Guard Firewall Layer
+                        </h2>
+                        <p class="text-slate-400 text-sm mt-1">Configure perimeter defense rules to prevent Man-in-the-Middle (MitM) interception and perform deep packet inspection.</p>
+                    </div>
+                    <button @click="triggerSimulatedAttack()" class="bg-rose-600/20 hover:bg-rose-600/30 text-rose-400 border border-rose-500/30 px-4 py-2 rounded-xl text-xs font-medium transition flex items-center">
+                        <i class="fa-solid fa-triangle-exclamation mr-2"></i> Simulate Eavesdropping Attack
+                    </button>
+                </div>
+
+                <!-- Firewall Toggles Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex items-center justify-between">
+                        <div>
+                            <h4 class="font-bold text-white text-sm">Anti-MitM Shield</h4>
+                            <p class="text-xs text-slate-400 mt-0.5">Block ARP spoofing manipulation & rogue cert injection.</p>
+                        </div>
+                        <input type="checkbox" x-model="firewallRules.antiMitm" @change="logFirewallToggle('Anti-MitM Shield', firewallRules.antiMitm)" class="w-5 h-5 accent-emerald-500 rounded cursor-pointer">
+                    </div>
+
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex items-center justify-between">
+                        <div>
+                            <h4 class="font-bold text-white text-sm">TLS 1.3 Enforcement</h4>
+                            <p class="text-xs text-slate-400 mt-0.5">Automatically reject connections lacking strong encryption.</p>
+                        </div>
+                        <input type="checkbox" x-model="firewallRules.tlsEnforce" @change="logFirewallToggle('TLS 1.3 Enforcement', firewallRules.tlsEnforce)" class="w-5 h-5 accent-emerald-500 rounded cursor-pointer">
+                    </div>
+
+                    <div class="bg-slate-950 border border-slate-800 rounded-xl p-4 flex items-center justify-between">
+                        <div>
+                            <h4 class="font-bold text-white text-sm">Deep Packet Inspection</h4>
+                            <p class="text-xs text-slate-400 mt-0.5">Analyze packet payloads for anomalies in real time.</p>
+                        </div>
+                        <input type="checkbox" x-model="firewallRules.dpi" @change="logFirewallToggle('Deep Packet Inspection', firewallRules.dpi)" class="w-5 h-5 accent-emerald-500 rounded cursor-pointer">
+                    </div>
+                </div>
+
+                <!-- Live Audit Log Stream -->
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+                    <div class="flex items-center justify-between mb-3 border-b border-slate-800 pb-2">
+                        <span class="text-xs font-bold text-slate-300 uppercase tracking-wider font-mono">Live Firewall Audit Stream</span>
+                        <button @click="firewallLogs = []" class="text-xs text-slate-400 hover:text-white">Clear Logs</button>
+                    </div>
+                    <div class="space-y-2 font-mono text-xs max-h-60 overflow-y-auto">
+                        <template x-for="log in firewallLogs" :key="log.id">
+                            <div class="p-2.5 rounded-lg border flex items-start space-x-2" :class="log.type === 'block' ? 'bg-rose-950/20 border-rose-500/30 text-rose-300' : 'bg-emerald-950/20 border-emerald-500/30 text-emerald-300'">
+                                <i :class="log.icon" class="mt-0.5"></i>
+                                <div class="flex-1">
+                                    <div class="flex justify-between items-center">
+                                        <span class="font-bold" x-text="log.title"></span>
+                                        <span class="text-[10px] text-slate-400" x-text="log.time"></span>
+                                    </div>
+                                    <p class="text-[11px] mt-0.5 text-slate-300" x-text="log.desc"></p>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: TOPOLOGY ARCHITECTURE -->
+        <div x-show="currentTab === 'topology'" x-transition class="space-y-6">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+                <div class="max-w-2xl mb-6">
+                    <h2 class="text-xl font-bold text-white flex items-center">
+                        <i class="fa-solid fa-network-wired mr-2 text-emerald-400"></i> Network & Defense Architecture Topology
+                    </h2>
+                    <p class="text-slate-400 text-sm mt-1">Visualization of the data protection pipeline between the Client (wlan0), Firewall Guard Layer, and encrypted FinTech Test Server.</p>
+                </div>
+
+                <!-- Topology Diagram Box -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-center bg-slate-950 border border-slate-800 rounded-2xl p-8 text-center">
+                    <!-- Client Node -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg relative">
+                        <div class="w-12 h-12 bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 rounded-2xl mx-auto flex items-center justify-center text-xl mb-3">
+                            <i class="fa-solid fa-laptop"></i>
+                        </div>
+                        <h4 class="font-bold text-white text-sm">Client Testbed</h4>
+                        <p class="text-xs text-slate-400 mt-1 font-mono">192.168.1.45 (wlan0)</p>
+                        <span class="inline-block mt-3 px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">Active Sender</span>
+                    </div>
+
+                    <!-- Firewall & Guard Node -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg relative">
+                        <div class="w-12 h-12 bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 rounded-2xl mx-auto flex items-center justify-center text-xl mb-3">
+                            <i class="fa-solid fa-shield-halved"></i>
+                        </div>
+                        <h4 class="font-bold text-white text-sm">Watcher Firewall Guard</h4>
+                        <p class="text-xs text-slate-400 mt-1 font-mono">TLS 1.3 & DPI Active</p>
+                        <span class="inline-block mt-3 px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-400 text-[10px] font-bold">Inspection Layer</span>
+                    </div>
+
+                    <!-- Server Node -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg relative">
+                        <div class="w-12 h-12 bg-indigo-500/10 text-indigo-400 border border-indigo-500/30 rounded-2xl mx-auto flex items-center justify-center text-xl mb-3">
+                            <i class="fa-solid fa-server"></i>
+                        </div>
+                        <h4 class="font-bold text-white text-sm">NetSecureFin Server</h4>
+                        <p class="text-xs text-slate-400 mt-1 font-mono">api.lending-bnpl-test.local</p>
+                        <span class="inline-block mt-3 px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-400 text-[10px] font-bold">Secure Backend</span>
+                    </div>
+                </div>
+
+                <div class="mt-6 bg-slate-950 border border-slate-800 rounded-xl p-5">
+                    <h4 class="font-bold text-white text-sm mb-2">Network Security Project Information</h4>
+                    <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside">
+                        <li><strong>Group Members:</strong> Nibras Ahda, Galuh Valencia C, Wanda Ervina B</li>
+                        <li><strong>Core Focus:</strong> Data-in-transit vulnerability analysis, HTTP vs. HTTPS/TLS 1.3 comparison, wireless device ID cataloging, and packet interception mitigation.</li>
+                        <li><strong>System Status:</strong> Interactive laboratory testbed fully operational and ready for demonstration.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 border-t border-slate-800 py-4 text-center text-xs text-slate-500">
+        NetSecureFin Pro v2.5 Lab &bull; Network Security Final Project (Nibras, Galuh, Wanda)
+    </footer>
+
+    <!-- Alpine.js Application Logic -->
+    <script>
+        function netSecurityLab() {
+            return {
+                currentTab: 'sniffer',
+                protocolMode: 'https',
+                isSniffing: true,
+                snifferLogs: [
+                    { id: 1, time: '10:42:01', mac: 'A4:C3:F1:89:22:10', ip: '192.168.1.45', vendor: 'Apple Inc.', rssi: -55, protocol: 'HTTPS / TLS 1.3', status: 'Secure' },
+                    { id: 2, time: '10:42:05', mac: 'B8:27:EB:12:44:99', ip: '192.168.1.12', vendor: 'Raspberry Pi Foundation', rssi: -68, protocol: 'HTTP (Plaintext)', status: 'Vulnerable' },
+                    { id: 3, time: '10:42:10', mac: '74:DA:38:55:10:81', ip: '192.168.1.88', vendor: 'Samsung Electronics', rssi: -62, protocol: 'HTTPS / TLS 1.3', status: 'Secure' }
+                ],
+                payloadData: {
+                    username: 'nibras_admin',
+                    password: 'SecretToken_9982#',
+                    jsonBody: '{"session_id": "tok_sec_9981", "action": "auth_verify"}'
+                },
+                transmittedResult: null,
+                firewallRules: {
+                    antiMitm: true,
+                    tlsEnforce: true,
+                    dpi: true
+                },
+                firewallLogs: [
+                    { id: 1, type: 'secure', title: 'Firewall Guard Initialized', desc: 'Ruleset loaded successfully for wlan0 interface.', time: '10:40:00', icon: 'fa-solid fa-shield text-emerald-400' },
+                    { id: 2, type: 'block', title: 'MitM Attempt Blocked', desc: 'Detected suspicious ARP spoofing from 192.168.1.99. Packet dropped.', time: '10:41:15', icon: 'fa-solid fa-shield-virus text-rose-400' }
+                ],
+                notification: {
+                    show: false,
+                    title: '',
+                    message: '',
+                    type: 'success'
+                },
+
+                showToast(title, message, type = 'success') {
+                    this.notification.title = title;
+                    this.notification.message = message;
+                    this.notification.type = type;
+                    this.notification.show = true;
+                    setTimeout(() => { this.notification.show = false; }, 4000);
+                },
+
+                toggleSniffing() {
+                    this.isSniffing = !this.isSniffing;
+                    if (this.isSniffing) {
+                        this.showToast('Sniffer Active', 'Packet capture on wlan0 resumed.', 'success');
+                    } else {
+                        this.showToast('Sniffer Paused', 'Packet capture on wlan0 stopped.', 'error');
+                    }
+                },
+
+                addNewPacket() {
+                    const vendors = ['Intel Corporation', 'Xiaomi Communications', 'OnePlus Technology', 'Dell Inc.', 'Asustek Computer'];
+                    const ips = ['192.168.1.102', '192.168.1.115', '192.168.1.120', '192.168.1.155'];
+                    const macs = ['CC:2D:E0:41:92:81', '50:EC:50:11:8A:2C', '24:4B:FE:88:12:00', '98:FA:9B:33:14:50'];
+                    const protocols = ['HTTPS / TLS 1.3', 'HTTP (Plaintext)', 'TCP Handshake', 'TLS ClientHello'];
+                    
+                    const randIndex = Math.floor(Math.random() * vendors.length);
+                    const isSec = protocols[randIndex].includes('HTTPS') || protocols[randIndex].includes('TLS');
+
+                    const newPkt = {
+                        id: Date.now(),
+                        time: new Date().toLocaleTimeString(),
+                        mac: macs[randIndex],
+                        ip: ips[randIndex],
+                        vendor: vendors[randIndex],
+                        rssi: -Math.floor(Math.random() * 30 + 45),
+                        protocol: protocols[randIndex],
+                        status: isSec ? 'Secure' : 'Vulnerable'
+                    };
+
+                    this.snifferLogs.unshift(newPkt);
+                    this.showToast('Packet Captured', `Captured new packet from ${newPkt.ip} (${newPkt.vendor})`, 'success');
+                },
+
+                clearSnifferLogs() {
+                    this.snifferLogs = [];
+                    this.showToast('Logs Cleared', 'Packet sniffer log table has been cleared.', 'success');
+                },
+
+                transmitPayload() {
+                    if (this.protocolMode === 'https') {
+                        this.transmittedResult = {
+                            header: `[POST] https://api.lending-bnpl-test.local/v1/auth | Cipher: TLS_AES_256_GCM_SHA384`,
+                            body: `Encrypted Ciphertext Stream (Unreadable):\n--------------------------------------------------\n7a 9b c1 4f 88 e2 f1 00 aa bb cc 33 44 55 66 77\nff ee dd 11 22 33 44 55 66 77 88 99 aa bb cc dd\n[SECURE ENCRYPTION - SNIFFER CANNOT READ CREDENTIALS]`,
+                            note: '✓ Success! Payload is protected by end-to-end TLS 1.3 encryption.'
+                        };
+                    } else {
+                        this.transmittedResult = {
+                            header: `[POST] http://unsecured.lending-bnpl-test.local/v1/auth | Plaintext Header`,
+                            body: `Exposed Plaintext Payload (Visible in Wireshark):\n--------------------------------------------------\n{\n  "username": "${this.payloadData.username}",\n  "password": "${this.payloadData.password}",\n  "jsonBody": ${this.payloadData.jsonBody}\n}`,
+                            note: '⚠️ WARNING! Credentials and tokens are fully readable in plaintext on public networks!'
+                        };
+                    }
+                    this.showToast('Transmission Complete', `Packet sent over ${this.protocolMode.toUpperCase()}`, this.protocolMode === 'https' ? 'success' : 'error');
+                },
+
+                logFirewallToggle(ruleName, status) {
+                    this.firewallLogs.unshift({
+                        id: Date.now(),
+                        type: status ? 'secure' : 'block',
+                        title: `Rule Updated: ${ruleName}`,
+                        desc: `Firewall rule status changed to: ${status ? 'ACTIVE (Enabled)' : 'DISABLED'}`,
+                        time: new Date().toLocaleTimeString(),
+                        icon: status ? 'fa-solid fa-shield text-emerald-400' : 'fa-solid fa-triangle-exclamation text-rose-400'
+                    });
+                    this.showToast('Firewall Updated', `${ruleName} set to ${status ? 'Active' : 'Disabled'}`, status ? 'success' : 'error');
+                },
+
+                triggerSimulatedAttack() {
+                    this.firewallLogs.unshift({
+                        id: Date.now(),
+                        type: 'block',
+                        title: 'Simulated Eavesdropping Attack (MitM)',
+                        desc: 'ARP Poisoning attempt detected by Watcher & Guard Firewall. Malicious packets dropped automatically.',
+                        time: new Date().toLocaleTimeString(),
+                        icon: 'fa-solid fa-shield-virus text-rose-400'
+                    });
+                    this.showToast('Attack Intercepted', 'Firewall successfully blocked the eavesdropping attempt!', 'success');
+                }
+            }
+        }
+    </script>
+</body>
+</html>
